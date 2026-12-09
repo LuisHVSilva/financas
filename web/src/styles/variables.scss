@@ -1,0 +1,25 @@
+// Edite este arquivo para alterar a identidade visual de toda a aplicação.
+$colors-light: (
+    background: #f2f1f8, surface: #ffffff, line: #e9e7f1,
+    ink: #29283b, muted: #777489, accent: #6456b8, soft: #f0eefb,
+    on-accent: #ffffff, brand: #7465c0, danger: #a6414c,
+    notice-bg: #fbede6, notice-ink: #875341, overlay: #211c3499,
+    income: #8173c7, expense: #dca8a0, principal: #b8b3ce
+);
+$colors-dark: (
+    background: #211f2a, surface: #2e2b3a, line: #464254,
+    ink: #f0edf5, muted: #c2bccc, accent: #c0b4e4, soft: #403b51,
+    on-accent: #29243a, brand: #cbbfed, danger: #e8b3bb,
+    notice-bg: #52413f, notice-ink: #f0d2c6, overlay: #14121bcc,
+    income: #bfb3e0, expense: #d9b0a8, principal: #b8b1c7
+);
+$spacing: (none: 0, xxs: 3px, xs: 6px, sm: 8px, md: 12px, lg: 16px, xl: 20px, xxl: 24px, xxxl: 32px, huge: 40px);
+$font-sizes: (micro: 10px, xs: 12px, sm: 13px, base: 15px, md: 16px, lg: 19px, xl: 24px, xxl: 30px, brand: 36px);
+$font-family: Inter, system-ui, sans-serif;
+$weights: (regular: 400, medium: 500, semibold: 600, bold: 700, heavy: 850);
+$radii: (small: 8px, medium: 12px, large: 16px, pill: 999px);
+$breakpoints: (tablet: 768px, desktop: 1024px, wide: 1440px);
+$dimensions: (sidebar: 228px, content: 1500px, metric: 175px, field: 190px, modal: 700px, login: 440px, chart: 180px, checkbox: 20px, bar: 21px, progress: 10px);
+
+$line-heights: (normal: 1.5, relaxed: 1.6);
+$tracking: (heading: -1px, brand: -3px, metric: -.5px, eyebrow: 1px);

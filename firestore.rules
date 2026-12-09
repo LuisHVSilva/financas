@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+    match /databases/{database}/documents {
+        function householdPath() {
+            return /databases/$(database)/documents/households/shared;
+        }
+        function authorized() {
+            return request.auth != null
+                && request.auth.token.email_verified == true
+                && request.auth.token.firebase.sign_in_provider == 'google.com'
+                && request.auth.uid in get(householdPath()).data.allowedUids;
+        }
+        function revisionAdvanced() {
+            return getAfter(householdPath()).data.revision == get(householdPath()).data.revision + 1;
+        }
+        function text(v, max) { return v is string && v.size() <= max; }
+        function integer(v, min, max) { return v is int && v >= min && v <= max; }
+        function money(v) { return integer(v, 0, 1000000000000); }
+        function positive(v) { return money(v) && v > 0; }
+        function numericRange(v, min, max) { return v is number && v >= min && v <= max; }
+        function date(v) { return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'); }
+        function month(v) { return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'); }
+        function uuid(v) { return v is string && v.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'); }
+        function validRef(v, kind) {
+            return v == '' || (uuid(v) && get(/databases/$(database)/documents/households/shared/records/$(v)).data.kind == kind);
+        }
+        function method(v) { return v in ['pix', 'debit', 'cash', 'credit']; }
+        function common(d) { return d is map && text(d.name, 150) && d.name.size() > 0; }
+        function movement(d) {
+            return positive(d.amount) && method(d.method)
+                && validRef(d.get('accountId', ''), 'accounts')
+                && validRef(d.get('cardId', ''), 'cards')
+                && validRef(d.get('categoryId', ''), 'categories')
+                && (d.method != 'credit' || (d.kind == 'expense' && d.get('cardId', '') != ''));
+        }
+        function validAccounts(d) {
+            return d.keys().hasOnly(['name', 'balance'])
+                && integer(d.balance, -1000000000000, 1000000000000);
+        }
+        function validCards(d) {
+            return d.keys().hasOnly(['name', 'holder', 'network', 'limit', 'closeDay', 'dueDay'])
+                && text(d.get('holder', ''), 150) && d.get('network', '') in ['', 'Visa', 'Mastercard', 'Elo', 'American Express', 'Hipercard', 'Diners Club', 'Outro'] && money(d.limit) && integer(d.closeDay, 1, 31) && integer(d.dueDay, 1, 31);
+        }
+        function validCategories(d, id) {
+            return d.keys().hasOnly(['name', 'parent'])
+                && d.get('parent', '') != id && validRef(d.get('parent', ''), 'categories');
+        }
+        function validTransactions(d) {
+            return d.keys().hasOnly(['name', 'amount', 'date', 'kind', 'method', 'status', 'accountId', 'toAccountId', 'cardId', 'categoryId', 'investmentId', 'parts', 'firstMonth', 'invoiceMonth', 'recurrenceId', 'occurrenceDate'])
+                && movement(d) && date(d.date) && d.kind in ['income', 'expense', 'contribution', 'invoicePayment', 'transfer'] && d.status in ['paid', 'planned'] && integer(d.parts, 1, 120)
+                && validRef(d.get('toAccountId', ''), 'accounts') && validRef(d.get('investmentId', ''), 'investments') && validRef(d.get('recurrenceId', ''), 'recurrences')
+                && (d.get('firstMonth', '') == '' || month(d.firstMonth)) && (d.get('invoiceMonth', '') == '' || month(d.invoiceMonth)) && (d.get('occurrenceDate', '') == '' || date(d.occurrenceDate))
+                && (d.method != 'credit' || month(d.firstMonth))
+                && (d.kind != 'transfer' || (d.get('accountId', '') != '' && d.get('toAccountId', '') != '' && d.accountId != d.toAccountId))
+                && (d.kind != 'contribution' || (d.get('accountId', '') != '' && d.get('investmentId', '') != ''))
+                && (d.kind != 'invoicePayment' || (d.status == 'paid' && d.get('accountId', '') != '' && d.get('cardId', '') != '' && month(d.invoiceMonth)));
+        }
+        function validRecurrences(d) {
+            return d.keys().hasOnly(['name', 'amount', 'start', 'end', 'kind', 'method', 'accountId', 'cardId', 'categoryId', 'interval', 'active'])
+                && movement(d) && d.kind in ['income', 'expense'] && date(d.start) && (d.get('end', '') == '' || date(d.end)) && integer(d.interval, 1, 120) && d.active is bool;
+        }
+        function validBudgets(d) {
+            return d.keys().hasOnly(['name', 'categoryId', 'amount'])
+                && uuid(d.categoryId) && validRef(d.categoryId, 'categories') && money(d.amount);
+        }
+        function validInvestments(d) {
+            return d.keys().hasOnly(['name', 'institution', 'balance', 'index', 'rate', 'taxable', 'maturity'])
+                && text(d.institution, 150) && money(d.balance) && d.index in ['CDI', 'FIXED', 'MANUAL'] && numericRange(d.rate, 0, 1000) && d.taxable is bool && (d.get('maturity', '') == '' || date(d.maturity));
+        }
+        function validGoals(d) {
+            return d.keys().hasOnly(['name', 'target', 'deadline', 'investmentId'])
+                && positive(d.target) && date(d.deadline) && validRef(d.get('investmentId', ''), 'investments');
+        }
+        function validRecord(r, id) {
+            return uuid(id) && r.keys().hasOnly(['kind', 'revision', 'data', 'updatedAt']) && r.updatedAt == request.time
+                && integer(r.revision, 1, 9007199254740991) && common(r.data)
+                && ((r.kind == 'accounts' && validAccounts(r.data))
+                    || (r.kind == 'cards' && validCards(r.data))
+                    || (r.kind == 'categories' && validCategories(r.data, id))
+                    || (r.kind == 'transactions' && validTransactions(r.data))
+                    || (r.kind == 'recurrences' && validRecurrences(r.data))
+                    || (r.kind == 'budgets' && validBudgets(r.data))
+                    || (r.kind == 'investments' && validInvestments(r.data))
+                    || (r.kind == 'goals' && validGoals(r.data)));
+        }
+        match /households/shared {
+            allow get: if authorized();
+            // Apenas o administrador do projeto pode alterar allowedUids pelo console.
+            allow update: if authorized()
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revision'])
+                && integer(request.resource.data.revision, 1, 9007199254740991)
+                && request.resource.data.revision == resource.data.revision + 1;
+            match /records/{id} {
+                allow read: if authorized();
+                allow create: if authorized() && revisionAdvanced() && validRecord(request.resource.data, id) && request.resource.data.revision == 1;
+                allow update: if authorized() && revisionAdvanced() && validRecord(request.resource.data, id)
+                    && request.resource.data.kind == resource.data.kind && request.resource.data.revision == resource.data.revision + 1;
+                allow delete: if authorized() && revisionAdvanced();
+            }
+            match /indicators/cdi {
+                allow get: if authorized();
+                allow create, update: if authorized()
+                    && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+                    && request.resource.data.data.keys().hasOnly(['value', 'date', 'source'])
+                    && numericRange(request.resource.data.data.value, 0, 100)
+                    && text(request.resource.data.data.date, 20)
+                    && request.resource.data.data.source == 'BCB SGS 4389'
+                    && integer(request.resource.data.updatedAt, 0, 9007199254740991);
+            }
+        }
+    }
+}

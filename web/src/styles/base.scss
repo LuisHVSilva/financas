@@ -1,0 +1,23 @@
+@use 'variables' as v;
+@use 'mixins' as m;
+:root {
+    @include m.theme(v.$colors-light);
+    @include m.typography();
+    @include m.paint(ink, background);
+    color-scheme: light;
+}
+html[data-theme='dark'] {
+    @include m.theme(v.$colors-dark);
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; @include m.paint(ink, background); }
+button, input, select { font: inherit; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { @include m.typography(xl, bold); margin: m.space(xs) 0; letter-spacing: m.tracking(heading); }
+h2 { @include m.typography(lg, bold); margin: 0 0 m.space(lg); }
+h3 { @include m.typography(md, semibold); margin: m.space(lg) 0; }
+small, .muted { color: m.color(muted); }
+.muted { @include m.typography(xs); margin-top: m.space(md); line-height: m.line-height(normal); }
+:focus-visible { outline: 2px solid m.color(brand); outline-offset: 3px; }
+@include m.respond(tablet) { h1 { @include m.typography(xxl, bold); } }

@@ -1,0 +1,46 @@
+@use 'sass:map';
+@use 'variables' as v;
+
+@function token($source, $key) {
+    @if not map.has-key($source, $key) {
+        @error 'Token desconhecido: #{$key}';
+    }
+    @return map.get($source, $key);
+}
+
+@function color($name) { @return var(--color-#{$name}); }
+@function space($name) { @return token(v.$spacing, $name); }
+@function size($name) { @return token(v.$dimensions, $name); }
+@function radius($name) { @return token(v.$radii, $name); }
+
+@mixin theme($palette) {
+    @each $name, $value in $palette { --color-#{$name}: #{$value}; }
+}
+@mixin typography($size: base, $weight: regular) {
+    font-family: v.$font-family;
+    font-size: token(v.$font-sizes, $size);
+    font-weight: token(v.$weights, $weight);
+}
+@mixin paint($foreground: ink, $background: null) {
+    color: color($foreground);
+    @if $background != null { background-color: color($background); }
+}
+@mixin panel($padding: lg, $radius: large) {
+    background-color: color(surface);
+    border: 1px solid color(line);
+    padding: space($padding);
+    border-radius: radius($radius);
+}
+@mixin row($gap: md) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: space($gap);
+}
+@mixin respond($breakpoint) {
+    @media (min-width: token(v.$breakpoints, $breakpoint)) { @content; }
+}
+
+@function weight($name) { @return token(v.$weights, $name); }
+@function line-height($name) { @return token(v.$line-heights, $name); }
+@function tracking($name) { @return token(v.$tracking, $name); }

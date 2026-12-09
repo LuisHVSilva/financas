@@ -1,0 +1,19 @@
+{
+    "name": "saldo-financas-pessoais",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "npm --prefix web test",
+        "dev": "npm --prefix web run dev",
+        "build": "npm --prefix web run build",
+        "format": "prettier --write \"shared/**/*.ts\" \"web/src/**/*.{ts,tsx,scss}\"",
+        "lint": "eslint shared web/src",
+        "check": "npm --prefix web run typecheck"
+    },
+    "devDependencies": {
+        "eslint": "^9.22.0",
+        "typescript-eslint": "^8.26.0",
+        "typescript": "^5.8.3",
+        "prettier": "^3.5.3"
+    }
+}
