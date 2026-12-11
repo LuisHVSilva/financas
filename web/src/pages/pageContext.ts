@@ -21,6 +21,7 @@ export interface PageContext {
     setTheme: (value: string) => void;
     user: User;
     period: string;
+    setPeriod: (value: string) => void;
     model: Overview;
     cur: MonthlyTotal;
     items: Occurrence[];

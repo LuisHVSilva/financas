@@ -15,6 +15,9 @@ export interface FormProps {
 }
 class FieldVisibility {
     public static isVisible(kind: RecordKind, spec: FieldSpec, values: FormValues): boolean {
+        if (kind === 'budgets' && spec.key === 'categoryId' && values.categoryId === '') {
+            return false;
+        }
         if (kind === 'transactions') {
             if (spec.key === 'toAccountId') {
                 return values.kind === 'transfer';

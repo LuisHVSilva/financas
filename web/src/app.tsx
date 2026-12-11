@@ -106,7 +106,7 @@ export function App(): ReactElement {
         return <Login ready={ready} error={error} onError={setError} theme={theme} setTheme={setTheme}/>;
     }
     const context: PageContext = {
-        user, data, cdi, manual, setManual: setManual, margin, setMargin: setMargin, theme, setTheme: setTheme, period, model, cur: model.totals[0], items, expenses, get: view.name.bind(view), edit, action, add, balance: view.balance.bind(view), categorySpend: view.categorySpend.bind(view), cardTotal: view.cardTotal.bind(view), cardPaid: view.cardPaid.bind(view), metric, rowTable, exportData: view.exportData.bind(view), sim, setSimulation: setSim, result, setResult: setResult, loading, setLoading: setLoading, setError: setError, rate
+        user, data, cdi, manual, setManual: setManual, margin, setMargin: setMargin, theme, setTheme: setTheme, period, setPeriod, model, cur: model.totals[0], items, expenses, get: view.name.bind(view), edit, action, add, balance: view.balance.bind(view), categorySpend: view.categorySpend.bind(view), cardTotal: view.cardTotal.bind(view), cardPaid: view.cardPaid.bind(view), metric, rowTable, exportData: view.exportData.bind(view), sim, setSimulation: setSim, result, setResult: setResult, loading, setLoading: setLoading, setError: setError, rate
     };
     const Page: ComponentType<PageContext> = pages[page];
     return <div className={`shell${page === 'installments' ? ' shell--installments' : ''}`}>
@@ -123,11 +123,11 @@ export function App(): ReactElement {
                     </h1>
                 </div>
                 <div className="actions">
-                    <input aria-label="Mês" type="month" value={period} onChange={(event): void => {
+                    {page !== 'installments' && <input aria-label="Mês" type="month" value={period} onChange={(event): void => {
         if (event.target.value) {
             setPeriod(event.target.value);
         }
-    }}/>
+    }}/>}
                     <Button className="quiet" onClick={(): void => {
         void refresh();
     }}>Atualizar CDI</Button>

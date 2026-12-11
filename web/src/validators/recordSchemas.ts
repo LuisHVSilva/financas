@@ -14,7 +14,7 @@ export const schemas = {
         name, amount: money.positive(), date, kind, method, status, accountId: ref, toAccountId: ref, cardId: ref, categoryId: ref, investmentId: ref, parts: z.number().int().min(1).max(120).default(1), firstMonth: mon.or(z.literal('')).optional(), invoiceMonth: mon.or(z.literal('')).optional(), recurrenceId: ref, occurrenceDate: date.or(z.literal('')).optional()
     }), recurrences: z.object({
         name, amount: money.positive(), start: date, end: date.or(z.literal('')).optional(), kind: z.enum(['income', 'expense']), method, accountId: ref, cardId: ref, categoryId: ref, interval: z.number().int().min(1).max(120), active: z.boolean()
-    }), budgets: z.object({ name, categoryId: z.string().uuid(), amount: money }), investments: z.object({
+    }), budgets: z.object({ name, categoryId: z.string().uuid().or(z.literal('')), amount: money }), investments: z.object({
         name, institution: z.string().max(150), balance: money, index: z.enum(['CDI', 'FIXED', 'MANUAL']), rate: z.number().min(0).max(1000), taxable: z.boolean(), maturity: date.or(z.literal('')).optional()
     }), goals: z.object({
         name, target: money.positive(), deadline: date, investmentId: ref

@@ -19,6 +19,9 @@ export class ReferenceValidator {
                 throw new Error('Selecione o cartão.');
             }
         }
+        if (kind === 'budgets' && value.categoryId === '' && data.budgets.some(budget => budget.id !== id && budget.categoryId === '')) {
+            throw new Error('Já existe uma meta geral de crédito.');
+        }
         if (kind === 'goals' && value.investmentId && data.goals.some((goal): boolean => goal.id !== id && goal.investmentId === value.investmentId)) {
             throw new Error('Investimento já vinculado a outra meta.');
         }

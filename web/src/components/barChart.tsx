@@ -31,8 +31,9 @@ export function Chart({ rows, keys }: ChartProps): ReactElement {
                         {keys.map((key: ChartKey): ReactElement => {
                 const value: number = ChartScale.value(row, key.key);
                 const height: number = Math.abs(value) / maximum * 100;
-                return (<svg key={key.key} className={'bar ' + (key.color ?? 'income')} viewBox="0 0 10 100" preserveAspectRatio="none" role="img" aria-label={`${key.label}: ${FormatService.money(value)}`}>
-                                    <title>{key.label}: {FormatService.money(value)}</title>
+                const label = `${row.month.slice(5)}/${row.month.slice(0, 4)} · ${key.label}: ${FormatService.money(value)}`;
+                return (<svg key={key.key} className={'bar ' + (key.color ?? 'income')} viewBox="0 0 10 100" preserveAspectRatio="none" role="img" aria-label={label}>
+                                    <title>{label}</title>
                                     <rect x={0} y={100 - height} width={10} height={height}/>
                                 </svg>);
             })}
